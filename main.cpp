@@ -14,7 +14,7 @@ class StirlingGen
 {
 protected: //для доступа в наследниках
     int n, k; //кол-во элементов и циклов
-    unsigned long long sh; //счётчик комбинаций
+    unsigned long long combinationsCount; //счётчик комбинаций
 
     virtual void print() = 0; //чистая виртуальная функция 
     virtual void back_track(int m) = 0; //рекурсия алгоритма перебора
@@ -25,14 +25,14 @@ protected: //для доступа в наследниках
     }
     
 public:
-    StirlingGen(int n, int k) : n(n), k(k), sh(0) {} //конструктор инициализирует поля и обнуляет счётчик 
+    StirlingGen(int n, int k) : n(n), k(k), combinationsCount(0) {} //конструктор инициализирует поля и обнуляет счётчик 
     virtual ~StirlingGen() {} //деструктор
 
     virtual void RunCode() = 0; //запуск генерации
     
-    unsigned long long col_komb() const  //геттер чтобы получить кол-во комбинаций(по сути не обязателен, но можно использовать)
+    unsigned long long getCombCount() const  //геттер чтобы получить кол-во комбинаций(по сути не обязателен, но можно использовать)
     { 
-        return sh; 
+        return combinationsCount; 
     }
     
     static unsigned long long calcul_Stirling1(int n, int k); //метод для вычисления чисел 1ого рода
@@ -142,7 +142,7 @@ private:
             if (static_cast<int>(cycles_.size()) == k) //если кол-во циклов = нужно нам k то выводим и считаем
             {
                 print();
-                sh++;
+                combinationsCount++;
             }
             return;
         }
@@ -178,14 +178,14 @@ public:
         }
         
         cycles_.clear(); //очистка предыдуших результатов
-        sh = 0; //обнуление счётчика
+        combinationsCount = 0; //обнуление счётчика
         
         cout << "\n=== Числа Стирлинга 1-го рода ===" << endl;
         cout << "Перестановки " << n << " элементов с " << k << " циклами:\n" << endl;
         
         back_track(1); //перебор с элемента 1
         
-        cout << "\nВсего перестановок: " << sh << endl;
+        cout << "\nВсего перестановок: " << combinationsCount << endl;
         cout << "Теоретическое значение c(" << n << "," << k << ") = " << calcul_Stirling1(n, k) << endl;
     }
 };
@@ -222,7 +222,7 @@ private:
             if (static_cast<int>(blocks_.size()) == k) 
             {
                 print();
-                sh++;
+                combinationsCount++;
             }
             return;
         }
@@ -256,14 +256,14 @@ public:
         }
         
         blocks_.clear();
-        sh = 0;
+        combinationsCount = 0;
         
         cout << "\n=== Числа Стирлинга 2-го рода ===" << endl;
         cout << "Разбиения множества {1.." << n << "} на " << k << " блоков:\n" << endl;
         
         back_track(1);
         
-        cout << "\nВсего разбиений: " << sh << endl;
+        cout << "\nВсего разбиений: " << combinationsCount << endl;
         cout << "Теоретическое значение S(" << n << "," << k << ") = " << calcul_Stirling2(n, k) << endl;
     }
 };
