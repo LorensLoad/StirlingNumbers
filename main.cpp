@@ -1,3 +1,4 @@
+#include <cstring>
 #include <iostream>
 #include <vector>
 #include <limits> //для использования numeric_limits<streamsize>::max() - максимальное значение для типа(сколько нужно игнорировать символов)
@@ -287,20 +288,8 @@ void printHelp(char *program_name)
     cout << "                              3 - оба рода.\n";
 }
 
-int main() 
+void interactiveInput(int &n, int &k, int &choice)
 {
-    //русский язык
-#ifdef _WIN32
-    SetConsoleCP(CP_UTF8);
-    SetConsoleOutputCP(CP_UTF8);
-    setlocale(LC_ALL, "ru_RU.UTF-8");
-#endif
-    
-    int n, k, choice; //choice - выбор режима
-    
-    cout << "Программа генерации чисел Стирлинга" << endl;
-    cout << "=====================================" << endl;
-    
     // Ввод n
     while (true) 
     {
@@ -312,7 +301,7 @@ int main()
         cout << "Ошибка! Введите целое число от 1 до 15." << endl;
         clearInput();
     }
-    
+
     // Ввод k
     while (true) 
     {
@@ -324,20 +313,132 @@ int main()
         cout << "Ошибка! Введите целое число от 1 до " << n << "." << endl;
         clearInput();
     }
-    
+
     // Выбор режима
     cout << "\nВыберите режим:" << endl;
     cout << "1 - Числа Стирлинга 1-го рода (перестановки с циклами)" << endl;
     cout << "2 - Числа Стирлинга 2-го рода (разбиения множества)" << endl;
     cout << "3 - Оба режима" << endl;
     cout << "Ваш выбор: ";
-    
+
     while (!(cin >> choice) || choice < 1 || choice > 3) 
     {
         cout << "Ошибка! Введите 1, 2 или 3: ";
         clearInput();
     }
-    
+}
+
+bool parseArg(int argc, char **argv, int &n, int &k, int &choice)
+{
+    bool n_set = false, k_set = false, t_set = false;
+
+    if (argc == 1)
+    {
+        return false;
+    }
+
+    // Цикл разбора аргументов (начинаем с 1, пропуская имя программы)
+    for (int i = 1; i < argc; i++)
+    {
+        // Аргумент справки
+        if (!strcmp(argv[i], "/?") || !strcmp(argv[i], "/help"))
+        {
+            printHelp(*argv);
+            exit(1);
+        }
+
+        // Аргумент версии
+        else if (!strcmp(argv[i], "/v") || !strcmp(argv[i], "/version"))
+        {
+            cout << "Генератор чисел Стирлинга версии 1.0\n";
+            exit(1);
+        }
+
+        // Аргумент n
+        else if (!strcmp(argv[i], "/n"))
+        {
+            if (i + 1 == argc) // нет следующего аргумента
+            {
+                cout << "Ошибка: не задан n. ";
+                goto usage;
+            }
+
+            n = atoi(argv[++i]);
+            if (n < 1 || n > 15)
+            {
+                cerr << "Ошибка: n должно быть от 1 до 15. ";
+                goto usage;
+            }
+            n_set = true;
+        }
+
+        // Аргумент k
+        else if (!strcmp(argv[i], "/k"))
+        {
+            if (i + 1 == argc)
+            {
+                cout << "Ошибка: не задан k. ";
+                goto usage;
+            }
+
+            k = atoi(argv[++i]);
+            if (k < 1)
+            {
+                cerr << "Ошибка: k должно быть >= 1. ";
+                goto usage;
+            }
+            k_set = true;
+        }
+
+        // Аргумент type
+        else if (!strcmp(argv[i], "/type") || !strcmp(argv[i], "/t"))
+        {
+            if (i + 1 == argc)
+            {
+                cout << "Ошибка: не задан t. ";
+                goto usage;
+            }
+
+            choice = atoi(argv[++i]);
+            if (choice < 1 || choice > 3)
+            {
+                cerr << "Ошибка: тип должен быть 1, 2 или 3. ";
+                goto usage;
+            }
+            t_set = true;
+        }
+
+        else
+        {
+            cerr << "Неизвестный аргумент: " << argv[i] << ". ";
+            goto usage;
+        }
+    }
+
+    // Проверка, что три параметра заданы
+    if (argc > 1)
+    {
+        if (!n_set || !k_set || !t_set)
+        {
+            cerr << "Ошибка: необходимо указать -n, -k и -t. ";
+            goto usage;
+        }
+        if (k > n)
+        {
+            cerr << "Ошибка: k не может быть больше n. ";
+            exit(1);
+        }
+    }
+
+    return true;
+
+usage:
+    cout << "(используйте /? для справки)\n";
+    exit(1);
+}
+
+void run(int n, int k, int choice)
+{
     StirlingGen* generator1 = nullptr; //указатель на объект 1ого рода
     StirlingGen* generator2 = nullptr; //указатель на объект 2ого рода
     
@@ -361,6 +462,24 @@ int main()
     cout << "\nНажмите Enter для выхода...";
     cin.ignore();
     cin.get(); //ждёт нажатия Enter от польззователя
-    
+}
+
+int main(int argc, char **argv) 
+{
+    //русский язык
+#ifdef _WIN32
+    SetConsoleCP(CP_UTF8);
+    SetConsoleOutputCP(CP_UTF8);
+    setlocale(LC_ALL, "ru_RU.UTF-8");
+#endif
+
+    int n, k, choice; //choice - выбор режима
+
+    if (!parseArg(argc, argv, n, k, choice))
+    {
+        interactiveInput(n, k, choice);
+    }
+
+    run(n, k, choice);
     return 0;
 }
