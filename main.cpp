@@ -1,7 +1,10 @@
 #include <iostream>
 #include <vector>
 #include <limits> //для использования numeric_limits<streamsize>::max() - максимальное значение для типа(сколько нужно игнорировать символов)
+
+#ifdef _WIN32
 #include <windows.h> //для русского текста
+#endif
 
 using namespace std;
 
@@ -273,9 +276,11 @@ void clearInput() //функция чтобы прога жила(в случа�
 int main() 
 {
     //русский язык
+#ifdef _WIN32
     SetConsoleCP(CP_UTF8);
     SetConsoleOutputCP(CP_UTF8);
     setlocale(LC_ALL, "ru_RU.UTF-8");
+#endif
     
     int n, k, choice; //choice - выбор режима
     
